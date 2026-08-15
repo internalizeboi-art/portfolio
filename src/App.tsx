@@ -51,11 +51,11 @@ export default function Home() {
 
         <div className="hero-visual" aria-label="作品预览拼贴">
           <figure className="hero-main-shot">
-            <img src="/media/pipeline-reel.png" alt="角色技术美术项目合集" />
+            <img src="./media/pipeline-reel.png" alt="角色技术美术项目合集" />
             <figcaption><span>SELECTED WORK</span><b>Pipeline × Material</b></figcaption>
           </figure>
           <figure className="hero-float-shot">
-            <img src="/media/shellfur.jpg" alt="UE Shell Fur 材质效果" />
+            <img src="./media/shellfur.jpg" alt="UE Shell Fur 材质效果" />
             <figcaption>UE5 · SHELL FUR</figcaption>
           </figure>
           <div className="hero-index">01—05</div>
@@ -70,7 +70,7 @@ export default function Home() {
 
         <article className="feature feature-light">
           <div className="feature-media image-frame">
-            <img src="/media/md-toolkit.png" alt="MD–Blender 服装拓扑工具演示" />
+            <img src="./media/md-toolkit.png" alt="MD–Blender 服装拓扑工具演示" />
             <span className="media-label">01 / PIPELINE TOOL</span>
           </div>
           <div className="feature-copy">
@@ -84,8 +84,8 @@ export default function Home() {
 
         <article className="feature feature-dark reverse">
           <div className="feature-media video-frame">
-            <video controls preload="metadata" poster="/media/larva-material.jpg">
-              <source src="/media/larva-material.mp4" type="video/mp4" />
+            <video controls preload="metadata" poster="./media/larva-material.jpg">
+              <source src="./media/larva-material.mp4" type="video/mp4" />
             </video>
             <span className="media-label">02 / MATERIAL SYSTEM</span>
           </div>
@@ -101,8 +101,8 @@ export default function Home() {
         <div className="project-grid">
           <article className="project-card card-wide">
             <div className="card-media video-frame">
-              <video controls preload="metadata" poster="/media/shellfur.jpg">
-                <source src="/media/shellfur.mp4" type="video/mp4" />
+              <video controls preload="metadata" poster="./media/shellfur.jpg">
+                <source src="./media/shellfur.mp4" type="video/mp4" />
               </video>
             </div>
             <div className="card-copy">
@@ -114,7 +114,7 @@ export default function Home() {
           </article>
 
           <article className="project-card">
-            <div className="card-media"><img src="/media/vam-linker.png" alt="VAM DAZ 材质重建工具演示" /></div>
+            <div className="card-media"><img src="./media/vam-linker.png" alt="VAM DAZ 材质重建工具演示" /></div>
             <div className="card-copy">
               <p className="project-kicker">04 · BLENDER PIPELINE TOOL</p>
               <h3>VAM / DAZ<br />材质重建工具</h3>
@@ -124,7 +124,7 @@ export default function Home() {
           </article>
 
           <article className="project-card">
-            <div className="card-media"><img src="/media/mocap-retarget.png" alt="诺亦腾动作清理与跨骨骼重定向" /></div>
+            <div className="card-media"><img src="./media/mocap-retarget.png" alt="诺亦腾动作清理与跨骨骼重定向" /></div>
             <div className="card-copy">
               <p className="project-kicker">05 · CHARACTER ANIMATION PIPELINE</p>
               <h3>动捕清理与<br />跨骨骼重定向</h3>
@@ -155,7 +155,7 @@ export default function Home() {
       </section>
 
       <section className="section about" id="about">
-        <div className="about-photo"><img src="/media/portrait.jpeg" alt="吕茂淞" /></div>
+        <div className="about-photo"><img src="./media/portrait.jpeg" alt="吕茂淞" /></div>
         <div className="about-copy">
           <p className="eyebrow"><span /> ABOUT</p>
           <h2>在美术与技术之间，<br />把模糊问题做成清晰工具。</h2>
