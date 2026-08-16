@@ -54,3 +54,5 @@ yarn-error.log*
 /package-lock.json
 /postcss.config.mjs
 /vite.config.ts
+/qa-*.png
+/tsconfig.tsbuildinfo
