@@ -1,5 +1,5 @@
 // Visual references, authors and licensing are documented in SHADER_CREDITS.md.
-// The hero ports amagitakayosi's typography and background. The fiber study
+// The hero ports amagitakayosi's typography. The fiber study
 // adapts evesira's shader and markg85's recurrence optimization.
 // The visual shader collection is distributed under CC BY-NC-SA 3.0.
 

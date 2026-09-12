@@ -27,7 +27,7 @@ export function createShaderRenderer(
   initial: RenderSettings,
   status: (ready: boolean, error?: string) => void,
 ): ShaderRenderer {
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" }) as WebGL2RenderingContext | null;
+  const gl = canvas.getContext("webgl2", { alpha: variant === "hero", premultipliedAlpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" }) as WebGL2RenderingContext | null;
   if (!gl) throw new Error("WebGL 2 is unavailable");
   let settings = { ...initial };
   let disposed = false;

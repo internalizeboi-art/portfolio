@@ -7,15 +7,16 @@ work. The reserved project areas are explicitly labeled as placeholders.
 ## References
 
 - **Emissive Ikura**, amagitakayosi: https://www.shadertoy.com/view/lflGRS
-  - `src/heroShader.ts` directly ports the original background/text code and
+  - `src/heroShader.ts` directly ports the original text code and
     uses the original Shadertoy SDF font atlas, not a system-font approximation.
   - Retained: glyph alpha-distance sampling and thresholds, the `.34`/`.675`
     coordinate plateau that extends strokes, `.99`/`.98` RGB coordinate scales,
     six-row timing gates, and the four-mode, nine-second animation sequence.
   - Adaptations: REACTION becomes INTERNALIZE; the original C/T extension
     becomes an E/R extension; the extra letters are positioned and centered.
-    The central raymarched object is removed and the framing fits the website.
-    Light mode uses the original background colors; dark mode inverts density.
+    The central object, vignette and whole-panel inversion are removed.
+    The canvas is transparent, with theme-aware lettering composited over the
+    page background. The bright second text pass becomes a lighter ink impression.
     The two brief overlay phases are held steady instead of flashing at 50 Hz.
 - **iridescent fibers**, evesira: https://www.shadertoy.com/view/tffSDr
   - The fiber fragment in `src/shaders.ts` is adapted from this work, with the

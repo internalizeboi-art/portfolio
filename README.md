@@ -22,7 +22,7 @@ pnpm run build:pages
 ## Visual studies
 
 The page has reserved project areas and four native WebGL 2 canvases: the adapted
-Emissive Ikura typography/background, iridescent fibers, layered clouds and a
+Emissive Ikura typography on a transparent canvas, iridescent fibers, layered clouds and a
 small interactive character. These are visual studies, not finished portfolio
 case studies. References, attribution and the adapted shader licenses are in
 [SHADER_CREDITS.md](./SHADER_CREDITS.md).

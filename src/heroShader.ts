@@ -1,8 +1,8 @@
-// Typography/background port of "Emissive Ikura" by amagitakayosi.
+// Typography port of "Emissive Ikura" by amagitakayosi.
 // https://www.shadertoy.com/view/lflGRS — CC BY-NC-SA 3.0.
 // The original SDF atlas is by Otavio Good: github.com/otaviogood/shader_fontgen.
 // Changes: INTERNALIZE glyph placement and E/R extension, responsive framing,
-// removal of the central raymarched object, dark theme, and no 50 Hz strobe.
+// transparent background, removal of the central object, and no 50 Hz strobe.
 // Glyph sampling, distance thresholds, RGB coordinate scales, six-row gates
 // and the original four-mode / nine-second sequence are retained below.
 
@@ -47,21 +47,19 @@ float text(vec2 p, bool isEdge) {
     : smoothstep(.5, .52, c);
 }
 
-vec3 background(vec2 p) {
-  // Original background branch of raymarch(), with the object removed.
-  // Keep the source's 16:9 vignette while framing the longer word more widely.
-  vec2 atmosphere = p * vec2((16. / 9.) / 2.52, 1.);
-  vec3 col = cos(length(atmosphere) * 1.2 - 1.2) * vec3(.94, .99, 1.) * .9;
+float lettering(vec2 p) {
+  float density = 0.;
   if (mode == 1. || mode == 3.) {
     bool isEdge = mode > 2.;
     for (int i = 0; i < 6; i++) {
       float fi = float(i);
-      float a = text(p + vec2(0., -.75 + fi * .3), isEdge) * .7;
-      col -= a * step(fi * .1 + .3, modetime) * step(modetime, fi * .1 + 1.3);
-      col += a * step(fi * .1 + 2., modetime) * step(modetime, fi * .1 + 3.);
+      float a = text(p + vec2(0., -.75 + fi * .3), isEdge);
+      density += a * step(fi * .1 + .3, modetime) * step(modetime, fi * .1 + 1.3);
+      // The source's bright second pass becomes a lighter ink impression.
+      density += a * .5 * step(fi * .1 + 2., modetime) * step(modetime, fi * .1 + 3.);
     }
   }
-  return col;
+  return clamp(density, 0., 1.);
 }
 
 void main() {
@@ -73,18 +71,14 @@ void main() {
   time += motion * ikuraHash(p * vec2(.000003, 20.)) * .02;
   mode = mod(floor(time / 4.5) + floor((time - .5) / 4.5) + 1., 4.);
   modetime = min(mod(time, 4.5), mod(time - .5, 4.5));
-  if (mode == 2.) p *= rotate(.78);
-
-  // Source aberration: three differently scaled scene evaluations.
-  vec3 col = vec3(background(p).r, background(p * .99).g, background(p * .98).b);
-  if (mode == 0.) col += text(p, true);
-  if (mode == 2.) {
-    col -= text(abs(uv * 2. - 1.) * vec2(3., 2.) - 1., false);
-    col = 1. - col.grb;
-  }
-  col = clamp(col, 0., 1.);
-  // Light appearance keeps the source colors; dark appearance inverts density.
-  col = mix(col, vec3(.06, .07, .065) + (1. - col) * vec3(.86, .89, .86), u_dark);
-  fragColor = vec4(col, 1.);
+  // Source aberration, applied to the letters only. No vignette or panel inversion.
+  vec3 density = vec3(lettering(p), lettering(p * .99), lettering(p * .98));
+  if (mode == 0.) density = vec3(text(p, true));
+  if (mode == 2.) density = vec3(text(abs(uv * 2. - 1.) * vec2(3., 2.) - 1., false));
+  float coverage = max(density.r, max(density.g, density.b));
+  // Straight alpha keeps the empty canvas transparent; RGB fringes retain their
+  // separate coverage while the page's own background shows through underneath.
+  vec3 col = mix(paper(), ink(), density / max(coverage, .0001));
+  fragColor = vec4(col, coverage);
 }
 `;
