@@ -3,7 +3,6 @@ import ShaderCanvas from "./ShaderCanvas";
 
 const references = [
   ["Emissive Ikura", "amagitakayosi", "lflGRS", "氛围与文字色散"],
-  ["Graphic Design Experiment 17", "yasuo", "lXXcDM", "动态网点与波普构成"],
   ["iridescent fibers", "evesira / markg85", "tffSDr", "虹彩细线与计算优化"],
   ["up in the cloud sea", "mdb", "Ndc3zl", "分层云海与色阶"],
   ["happy bouncing variation 1", "leon", "ftGXR1", "弹跳与挤压形变"],
@@ -61,7 +60,7 @@ export default function App() {
         <div className="hero-identity page-width">吕茂淞 <span>Character Technical Artist</span></div>
         <div className="hero-art">
           <ShaderCanvas variant="hero" {...shaderSettings} className="hero-shader" fallback={<span className="hero-fallback">INTERNALIZE</span>} />
-          <span className="sr-only">光学文字与黑白波普图形交织的动态主视觉</span>
+          <span className="sr-only">INTERNALIZE 字母延展、色散与实心描边切换的动态主视觉</span>
         </div>
         <div className="hero-caption page-width">
           <h1 id="hero-title">角色技术，<br className="mobile-break" />落到制作。</h1>
@@ -123,7 +122,7 @@ export default function App() {
         <div className="footer-line"><span>吕茂淞</span><span>© 2026 internalize.cn</span></div>
         <details className="credits">
           <summary>视觉参考与致谢</summary>
-          <p>页面着色器参考以下作品重新编排与实现。光纤效果包含原作与评论区优化思路的改编。</p>
+          <p>首页文字移植自 Emissive Ikura 的着色器。光纤效果包含原作与评论区优化思路的改编。</p>
           <ul>{references.map(([title, author, id, use]) => (
             <li key={id}><a href={`https://www.shadertoy.com/view/${id}`} target="_blank" rel="noreferrer">{title}</a><span>{author} / {use}</span></li>
           ))}</ul>

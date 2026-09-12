@@ -42,24 +42,11 @@ export default function ShaderCanvas({ variant, dark, paused, impulse = 0, class
 
     const uploadType = async () => {
       if (variant !== "hero") return;
-      await document.fonts.load('400 340px "Space Grotesk"');
-      if (disposed) return;
-      const lettering = document.createElement("canvas");
-      lettering.width = 2048;
-      lettering.height = 512;
-      const context = lettering.getContext("2d");
-      if (!context) return;
-      context.fillStyle = "white";
-      context.textBaseline = "middle";
-      context.textAlign = "center";
-      context.font = '400 340px "Space Grotesk", sans-serif';
-      context.letterSpacing = "-12px";
-      const text = "INTERNALIZE";
-      const measured = context.measureText(text).width;
-      context.translate(1024, 266);
-      context.scale(1880 / measured, .82);
-      context.fillText(text, 0, 0);
-      const bitmap = await createImageBitmap(lettering, { imageOrientation: "flipY" });
+      // Use the original Shadertoy SDF atlas, including its alpha distance field.
+      // Canvas-rendered system fonts cannot reproduce the source's glyph shapes.
+      const response = await fetch(new URL("textures/shadertoy-font.png", document.baseURI));
+      if (!response.ok) throw new Error(`Font atlas: HTTP ${response.status}`);
+      const bitmap = await createImageBitmap(await response.blob(), { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
       if (disposed) bitmap.close();
       else send({ type: "text", bitmap });
     };

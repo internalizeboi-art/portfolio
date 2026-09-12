@@ -1,9 +1,10 @@
 // Visual references, authors and licensing are documented in SHADER_CREDITS.md.
-// The fiber study adapts evesira's shader and markg85's recurrence optimization
-// under CC BY-NC-SA 3.0. Other studies are new implementations of the referenced
-// visual ideas. The visual shader collection is distributed under CC BY-NC-SA 3.0.
+// The hero ports amagitakayosi's typography and background. The fiber study
+// adapts evesira's shader and markg85's recurrence optimization.
+// The visual shader collection is distributed under CC BY-NC-SA 3.0.
 
 import { mascotBody } from "./mascotShader";
+import { heroBody } from "./heroShader";
 
 export type ShaderVariant = "hero" | "fibers" | "clouds" | "bounce";
 
@@ -45,78 +46,7 @@ float box(vec2 p,vec2 b){vec2 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,q.
 float triangle(vec2 p) { return max(abs(p.x)*.866025+p.y*.5,-p.y)-.21; }
 `;
 
-const hero = common + `
-float halftone(vec2 p,float spacing,float radius){return fill(length(mod(p,spacing)-spacing*.5)-radius);}
-float popPrint(vec2 p,float t) {
-  // Log-polar repetition and masked screen-print motifs, inspired by yasuo.
-  vec2 polar=vec2(log(max(length(p),.08)),atan(p.y,p.x));
-  polar=polar*vec2(1.1,1.8)+vec2(t*.11,t*.025);
-  vec2 cell=fract(polar)-.5;
-  vec2 q=rotate(-.36)*cell;
-  float shape=fill(min(triangle(q*1.1),box(q-vec2(.27,-.06),vec2(.028,.22))));
-  float dots=halftone(p+vec2(t*.025,0),.034,.0065);
-  float ring=fill(abs(length(p-vec2(.66,.15))-.28)-.027);
-  float stripe=step(.62,fract((p.x+p.y*.78)*38.+t*.23));
-  float stripeMask=fill(box(rotate(-.16)*(p-vec2(.35,-.02)),vec2(.82,.24)));
-  return clamp(shape*dots*.9+ring*dots+stripe*stripeMask*.24,0.,1.);
-}
-float letter(vec2 uv){return texture(u_text,uv).a;}
-void main(){
-  vec2 p=(v_uv-.5)*vec2(u_resolution.x/u_resolution.y,1.);
-  float t=u_time*.36;
-  vec2 mouse=(u_pointer-.5)*vec2(u_resolution.x/u_resolution.y,1.);
-  vec3 col=paper();
-  float mist=exp(-length((p-vec2(-.24+sin(t*.2)*.09,.05))*vec2(.7,2.8))*1.2);
-  col+=mix(vec3(-.085,-.08,-.07),vec3(.09,.115,.086),u_dark)*mist;
-  float printMask=smoothstep(-.7,.72,p.x)*(.34+.6*smoothstep(.07,.46,abs(p.y)));
-  float print=popPrint(p-vec2(.75,.03),t)*printMask;
-  col=mix(col,ink(),print*mix(.23,.25,u_dark));
-
-  // Keep the 2048 x 512 lettering texture proportional on every viewport.
-  float textHeight=.96*u_resolution.x/(4.*u_resolution.y);
-  vec2 uv=vec2((v_uv.x-.5)/.96+.5,(v_uv.y-.52)/textHeight+.5);
-  // A continuous cylindrical lens replaces the old row-wise displacement.
-  float lens=exp(-dot((p-mouse)*vec2(.9,1.4),(p-mouse)*vec2(.9,1.4))*3.);
-  float sweepDistance=(v_uv.x-.5-.29*sin(t*.35))*5.;
-  float sweep=exp(-sweepDistance*sweepDistance);
-  float focus=.3*lens+.7*sweep;
-  uv.x+=sin((uv.y-.5)*6.5+t*.23)*.004*focus;
-  uv.y+=sin(uv.x*5.+t*.4)*.003*lens;
-  float dispersion=.00035+.0027*focus;
-  float blur=.00035+.00085*sweep;
-  vec3 density=vec3(0.);
-  // Five small spectral taps: a soft optical edge, without serrated letters.
-  for(int i=-2;i<=2;i++) {
-    float x=float(i);
-    float weight=i==0?.4:(abs(i)==1?.24:.06);
-    vec2 offset=vec2(x*blur,x*blur*.16);
-    density+=weight*vec3(letter(uv+offset+vec2(dispersion,0)),letter(uv+offset),letter(uv+offset-vec2(dispersion,0)));
-  }
-  vec2 texel=vec2(1./2048.,1./512.);
-  float ghost=letter(uv+vec2(.006+.004*focus,-.009));
-  float solid=letter(uv);
-  float echo=max(ghost-solid,0.);
-  col=mix(col,ink(),echo*.04);
-  // The moving focus band reveals a fine outline inside the printed stroke.
-  float inner=min(min(letter(uv+vec2(texel.x*3.,0)),letter(uv-vec2(texel.x*3.,0))),
-                  min(letter(uv+vec2(0,texel.y*2.)),letter(uv-vec2(0,texel.y*2.))));
-  float glass=smoothstep(.55,.97,sweep)*.74;
-  density=max(density-vec3(inner*glass),0.);
-  density=mix(vec3((density.r+density.g+density.b)/3.),density,.38+.18*focus);
-  // White backgrounds need subtractive spectral absorption, not additive glow.
-  vec3 transmission=exp(-density*vec3(3.8,4.0,4.15));
-  vec3 lightType=col*transmission;
-  vec3 darkType=col+(ink()-col)*(1.-exp(-density*3.7));
-  col=mix(lightType,darkType,u_dark);
-  float rim=abs(letter(uv+vec2(0,texel.y))-letter(uv-vec2(0,texel.y)));
-  float glintDistance=(v_uv.x-.5-.32*sin(t*.35))*13.;
-  float glint=exp(-glintDistance*glintDistance);
-  col+=rim*glint*mix(vec3(.14,.17,.18),vec3(.23,.28,.34),u_dark);
-  col+=(hash(gl_FragCoord.xy)-.5)*.017;
-  float edge=1.-smoothstep(.39,.5,abs(v_uv.y-.5));
-  col=mix(paper(),col,edge);
-  fragColor=vec4(clamp(col,0.,1.),1.);
-}`;
+const hero = common + heroBody;
 
 const fibers = common + `
 // Adapted from "iridescent fibers" by evesira, Shadertoy tffSDr.

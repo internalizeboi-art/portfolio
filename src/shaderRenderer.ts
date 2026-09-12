@@ -35,7 +35,7 @@ export function createShaderRenderer(
   let ready = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last = 0;
-  let elapsed = variant === "hero" ? 8.2 : 3.8;
+  let elapsed = variant === "hero" ? 1.5 : 3.8;
   let impulseTime = -10;
   let bitmap: ImageBitmap | null = null;
   let program: WebGLProgram | null = null;

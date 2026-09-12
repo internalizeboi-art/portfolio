@@ -21,13 +21,14 @@ pnpm run build:pages
 
 ## Visual studies
 
-The page has reserved project areas and four native WebGL 2 canvases: optical
-lettering with a halftone background, iridescent fibers, layered clouds and a
+The page has reserved project areas and four native WebGL 2 canvases: the adapted
+Emissive Ikura typography/background, iridescent fibers, layered clouds and a
 small interactive character. These are visual studies, not finished portfolio
-case studies. References, attribution and the fiber shader license are in
+case studies. References, attribution and the adapted shader licenses are in
 [SHADER_CREDITS.md](./SHADER_CREDITS.md).
 
 - `src/shaders.ts`: shader math, colors, timing and effects.
+- `src/heroShader.ts`: the original SDF typography, glyph extension and sequence.
 - `src/ShaderCanvas.tsx`: visibility, text texture and canvas lifecycle.
 - `src/shaderRenderer.ts` and `src/shader.worker.ts`: shared rendering and worker.
 - `src/App.tsx`: content, project placeholders and controls.
