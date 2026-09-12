@@ -42,7 +42,7 @@ export default function ShaderCanvas({ variant, dark, paused, impulse = 0, class
 
     const uploadType = async () => {
       if (variant !== "hero") return;
-      await document.fonts.load('600 340px "Space Grotesk"');
+      await document.fonts.load('400 340px "Space Grotesk"');
       if (disposed) return;
       const lettering = document.createElement("canvas");
       lettering.width = 2048;
@@ -52,9 +52,13 @@ export default function ShaderCanvas({ variant, dark, paused, impulse = 0, class
       context.fillStyle = "white";
       context.textBaseline = "middle";
       context.textAlign = "center";
-      context.font = '600 340px "Space Grotesk", sans-serif';
-      context.letterSpacing = "-20px";
-      context.fillText("internalize", 1024, 274, 1920);
+      context.font = '400 340px "Space Grotesk", sans-serif';
+      context.letterSpacing = "-12px";
+      const text = "INTERNALIZE";
+      const measured = context.measureText(text).width;
+      context.translate(1024, 266);
+      context.scale(1880 / measured, .82);
+      context.fillText(text, 0, 0);
       const bitmap = await createImageBitmap(lettering, { imageOrientation: "flipY" });
       if (disposed) bitmap.close();
       else send({ type: "text", bitmap });

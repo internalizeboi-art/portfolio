@@ -60,7 +60,7 @@ export default function App() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-identity page-width">吕茂淞 <span>Character Technical Artist</span></div>
         <div className="hero-art">
-          <ShaderCanvas variant="hero" {...shaderSettings} className="hero-shader" fallback={<span className="hero-fallback">internalize</span>} />
+          <ShaderCanvas variant="hero" {...shaderSettings} className="hero-shader" fallback={<span className="hero-fallback">INTERNALIZE</span>} />
           <span className="sr-only">光学文字与黑白波普图形交织的动态主视觉</span>
         </div>
         <div className="hero-caption page-width">

@@ -3,6 +3,8 @@
 // under CC BY-NC-SA 3.0. Other studies are new implementations of the referenced
 // visual ideas. The visual shader collection is distributed under CC BY-NC-SA 3.0.
 
+import { mascotBody } from "./mascotShader";
+
 export type ShaderVariant = "hero" | "fibers" | "clouds" | "bounce";
 
 export const vertexShader = `#version 300 es
@@ -73,25 +75,43 @@ void main(){
   // Keep the 2048 x 512 lettering texture proportional on every viewport.
   float textHeight=.96*u_resolution.x/(4.*u_resolution.y);
   vec2 uv=vec2((v_uv.x-.5)/.96+.5,(v_uv.y-.52)/textHeight+.5);
-  float lens=exp(-dot((p-mouse)*vec2(1.,1.7),(p-mouse)*vec2(1.,1.7))*4.0);
-  float sweep=exp(-pow((v_uv.x-fract(t*.065+0.15))*1.9,2.));
-  float row=hash(vec2(floor(gl_FragCoord.y*.5),4.1));
-  float drift=(row-.5)*.006*lens + sin(uv.y*11.+t*.7)*.0015;
-  uv.x+=drift;
-  float dispersion=.0015+.0045*lens*sweep;
-  vec3 letters=vec3(letter(uv+vec2(dispersion,0)),letter(uv),letter(uv-vec2(dispersion,0)));
-  float solid=letter(uv);
-  float glow=0.;
-  for(int i=-4;i<=4;i++) {
+  // A continuous cylindrical lens replaces the old row-wise displacement.
+  float lens=exp(-dot((p-mouse)*vec2(.9,1.4),(p-mouse)*vec2(.9,1.4))*3.);
+  float sweepDistance=(v_uv.x-.5-.29*sin(t*.35))*5.;
+  float sweep=exp(-sweepDistance*sweepDistance);
+  float focus=.3*lens+.7*sweep;
+  uv.x+=sin((uv.y-.5)*6.5+t*.23)*.004*focus;
+  uv.y+=sin(uv.x*5.+t*.4)*.003*lens;
+  float dispersion=.00035+.0027*focus;
+  float blur=.00035+.00085*sweep;
+  vec3 density=vec3(0.);
+  // Five small spectral taps: a soft optical edge, without serrated letters.
+  for(int i=-2;i<=2;i++) {
     float x=float(i);
-    glow+=letter(uv+vec2(x*.0045,x*.001))*exp(-x*x*.18);
+    float weight=i==0?.4:(abs(i)==1?.24:.06);
+    vec2 offset=vec2(x*blur,x*blur*.16);
+    density+=weight*vec3(letter(uv+offset+vec2(dispersion,0)),letter(uv+offset),letter(uv+offset-vec2(dispersion,0)));
   }
-  glow/=4.1;
-  col+=glow*mix(vec3(-.09,-.085,-.07),vec3(.095,.115,.1),u_dark);
-  col=mix(col,ink(),solid*.96);
-  col+=(letters-vec3(solid))*mix(vec3(.22,.22,.34),vec3(.47,.55,.64),u_dark);
-  float glint=letter(uv+vec2(.006*row,0))-solid;
-  col+=glint*vec3(.24,.34,.6)*lens*.35;
+  vec2 texel=vec2(1./2048.,1./512.);
+  float ghost=letter(uv+vec2(.006+.004*focus,-.009));
+  float solid=letter(uv);
+  float echo=max(ghost-solid,0.);
+  col=mix(col,ink(),echo*.04);
+  // The moving focus band reveals a fine outline inside the printed stroke.
+  float inner=min(min(letter(uv+vec2(texel.x*3.,0)),letter(uv-vec2(texel.x*3.,0))),
+                  min(letter(uv+vec2(0,texel.y*2.)),letter(uv-vec2(0,texel.y*2.))));
+  float glass=smoothstep(.55,.97,sweep)*.74;
+  density=max(density-vec3(inner*glass),0.);
+  density=mix(vec3((density.r+density.g+density.b)/3.),density,.38+.18*focus);
+  // White backgrounds need subtractive spectral absorption, not additive glow.
+  vec3 transmission=exp(-density*vec3(3.8,4.0,4.15));
+  vec3 lightType=col*transmission;
+  vec3 darkType=col+(ink()-col)*(1.-exp(-density*3.7));
+  col=mix(lightType,darkType,u_dark);
+  float rim=abs(letter(uv+vec2(0,texel.y))-letter(uv-vec2(0,texel.y)));
+  float glintDistance=(v_uv.x-.5-.32*sin(t*.35))*13.;
+  float glint=exp(-glintDistance*glintDistance);
+  col+=rim*glint*mix(vec3(.14,.17,.18),vec3(.23,.28,.34),u_dark);
   col+=(hash(gl_FragCoord.xy)-.5)*.017;
   float edge=1.-smoothstep(.39,.5,abs(v_uv.y-.5));
   col=mix(paper(),col,edge);
@@ -175,38 +195,6 @@ void main(){
   fragColor=vec4(clamp(col,0.,1.),1.);
 }`;
 
-const bounce = common + `
-// New single-character SDF study. Squash/stretch and delayed facial motion
-// are inspired by Leon Denise's happy bouncing series.
-void main(){
-  vec2 p=(v_uv-.5)*vec2(u_resolution.x/u_resolution.y,1.);
-  float cycle=fract(u_time*.46);
-  float jump=pow(max(0.,sin(cycle*PI)),1.7)*.19;
-  float landing=exp(-cycle*18.);
-  float extra=sin(u_impulse*PI)*.22;
-  vec2 center=vec2(sin(u_time*.75)*.022,-.16+jump+extra);
-  vec2 q=p-center;
-  float squish=1.+landing*.27-u_impulse*.09;
-  q*=vec2(1./squish,squish);
-  q=rotate(sin(u_time*1.4)*.08)*q;
-  float body=length(q*vec2(1.,.93))-.205;
-  vec3 col=paper();
-  float shadow=exp(-pow(p.x/.22,2.)-pow((p.y+.385)/.022,2.));
-  col=mix(col,ink(),shadow*(.12-jump*.25));
-  float lighting=clamp(.55+q.y*1.3-q.x*.5,0.,1.);
-  vec3 bodyColor=mix(vec3(.19,.35,.78),vec3(.48,.64,.99),lighting);
-  bodyColor=mix(bodyColor,mix(vec3(.66,.69,.60),vec3(.94,.97,.85),lighting),u_dark);
-  col=mix(col,bodyColor,fill(body));
-  vec2 look=clamp((u_pointer-.5)*.032,vec2(-.026),vec2(.026));
-  vec2 eyes=q-vec2(0,.042)-look;
-  eyes.x=abs(eyes.x)-.064;
-  float blink=1.-.86*pow(max(0.,cos(u_time*.77)),36.);
-  float eye=length(eyes*vec2(1.,1./blink))-.025;
-  col=mix(col,vec3(.055,.074,.052),fill(eye));
-  vec2 mouth=q-vec2(0,-.053);
-  float smile=max(abs(length(mouth)-.045)-.007,mouth.y);
-  col=mix(col,vec3(.055,.074,.052),fill(smile));
-  fragColor=vec4(clamp(col,0.,1.),1.);
-}`;
+const bounce = common + mascotBody;
 
 export const fragments: Record<ShaderVariant, string> = { hero, fibers, clouds, bounce };

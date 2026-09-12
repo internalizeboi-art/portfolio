@@ -80,7 +80,7 @@ nav a:hover { color: var(--ink); }
 .shader-surface canvas { opacity: 0; }
 .shader-surface[data-ready="true"] canvas { opacity: 1; }
 .shader-surface[data-ready="true"] .shader-fallback { visibility: hidden; }
-.hero-fallback { display: grid; height: 100%; place-content: center; font-size: clamp(58px,16.5vw,245px); font-weight: 600; letter-spacing: -.08em; }
+.hero-fallback { display: grid; height: 100%; place-content: center; font-size: clamp(38px,12.5vw,185px); font-weight: 400; letter-spacing: -.055em; }
 .shader-fibers .shader-fallback { background: radial-gradient(ellipse at 40% 75%,var(--line),transparent 70%),var(--surface); }
 .shader-clouds .shader-fallback { background: linear-gradient(#465968,#d68e6b 54%,#55656c); }
 .hero-caption { display: grid; grid-template-columns: 1.1fr 1fr auto; align-items: end; gap: 32px; padding-top: 0; padding-bottom: 86px; }
