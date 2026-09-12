@@ -28,13 +28,16 @@ case studies. References, attribution and the fiber shader license are in
 [SHADER_CREDITS.md](./SHADER_CREDITS.md).
 
 - `src/shaders.ts`: shader math, colors, timing and effects.
-- `src/ShaderCanvas.tsx`: rendering, text texture and canvas lifecycle.
+- `src/ShaderCanvas.tsx`: visibility, text texture and canvas lifecycle.
+- `src/shaderRenderer.ts` and `src/shader.worker.ts`: shared rendering and worker.
 - `src/App.tsx`: content, project placeholders and controls.
 - `src/style.css`: layout, responsive rules and theme tokens.
 
 The page follows system appearance and reduced-motion preferences. Visitors can
 switch appearance or pause animation in the header. Offscreen and hidden-page
-canvases stop animating; each canvas caps its pixel count at 1.2 million.
+canvases start only when they enter view, and hidden canvases stop animating.
+Rendering runs in an OffscreenCanvas worker where supported, with a 30 fps
+ceiling. Pixel budgets are 240,000 on phones and 900,000 on larger viewports.
 The text falls back to HTML if WebGL is unavailable, and canvases rebuild after
 context restoration. Fonts are self-hosted under `public/fonts`.
 
