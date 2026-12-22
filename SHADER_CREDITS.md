@@ -18,7 +18,7 @@ work. The reserved project areas are explicitly labeled as placeholders.
     The canvas is transparent, with theme-aware lettering composited over the
     page background. The bright second text pass becomes a lighter ink impression.
     The two brief overlays are steady. Each pixel samples one row per channel.
-    Soft transitions and a moving band of solid lettering keep the word visible.
+    Inactive rows are transparent between the two staggered passes.
 - **iridescent fibers**, evesira: https://www.shadertoy.com/view/tffSDr
   - The fiber fragment in `src/shaders.ts` is adapted from this work, with the
     trigonometric recurrence, multiplied powers and early rejection informed

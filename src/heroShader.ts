@@ -3,8 +3,7 @@
 // The source of the eight SDF glyphs is by Otavio Good: github.com/otaviogood/shader_fontgen.
 // Changes: INTERNALIZE glyph placement and E/R extension, responsive framing,
 // transparent background, removal of the central object, and no 50 Hz strobe.
-// The original four modes and RGB scales are retained. A subtle outline remains
-// between the six-row passes, including when the visitor pauses the sequence.
+// Keep the original timing, including the rests between solid and outline passes.
 
 export const heroBody = `
 float time;
@@ -23,7 +22,7 @@ float glyph(vec2 uv, float i, vec2 offset) {
   return 1. - textureLod(u_text, vec2((uv.x + i) / 8., uv.y), 0.).a;
 }
 
-float word(vec2 p) {
+float text(vec2 p, bool isEdge) {
   // The same local UV plateau as the original C/T joint, now across E/R.
   // It extends the actual glyph strokes; it does not stretch a raster word.
   vec2 uv = p * .5 * vec2(1., 2.2) + vec2(.84, .5);
@@ -41,41 +40,34 @@ float word(vec2 p) {
   c = max(c, glyph(uv, 0., vec2(-1.02, 0.))); // I
   c = max(c, glyph(uv, 7., vec2(-1.2, 0.))); // Z
   c = max(c, glyph(uv, 3., vec2(-1.38, 0.))); // E
-  return c;
+  return isEdge
+    ? 1. - smoothstep(0., .01, abs(c - .5))
+    : smoothstep(.5, .52, c);
 }
 
 float lettering(vec2 p) {
-  // Each glyph fits inside a .30-high line. Sample only the line at this pixel.
+  // The strokes fit inside one 0.3-high row, so only that row needs sampling.
   float row = clamp(floor((.9 - p.y) / .3), 0., 5.);
-  float distanceField = word(p + vec2(0., -.75 + row * .3));
-  float solid = smoothstep(.5, .52, distanceField);
-  float edge = 1. - smoothstep(0., .014, abs(distanceField - .5));
-  float local = modetime - row * .1;
-  float first = smoothstep(.24, .34, local) - smoothstep(1.27, 1.37, local);
-  float second = smoothstep(1.94, 2.04, local) - smoothstep(2.97, 3.07, local);
-  float strength = first + .55 * second;
-  float sweep = 1. - smoothstep(.25, 1.15, abs(row - modetime * 1.25));
-  float weight = max(mode == 1. ? strength : 0., sweep * .9);
-  float outline = edge * (mode == 1. ? .24 : .24 + .76 * strength);
-  return mix(outline, solid, weight);
+  float delay = row * .1;
+  float first = step(delay + .3, modetime) * step(modetime, delay + 1.3);
+  float second = step(delay + 2., modetime) * step(modetime, delay + 3.);
+  return text(p + vec2(0., -.75 + row * .3), mode > 2.) * (first + .5 * second);
 }
 
 void main() {
   vec2 uv = v_uv;
-  vec2 p = (uv * 2. - 1.) * vec2(2.32, .925);
+  // Frame all six rows on both the wide website banner and a phone viewport.
+  vec2 p = (uv * 2. - 1.) * vec2(2.52, 1.);
   time = u_time;
   float motion = exp(mod(time - .5, 4.5) * -2.);
   time += motion * ikuraHash(p * vec2(.000003, 20.)) * .02;
   mode = mod(floor(time / 4.5) + floor((time - .5) / 4.5) + 1., 4.);
   modetime = min(mod(time, 4.5), mod(time - .5, 4.5));
-
   vec3 density;
   if (mode == 0.) {
-    float c = word(p * vec2(1., .4));
-    density = vec3(1. - smoothstep(.003, .019, abs(c - .5)));
+    density = vec3(text(p, true));
   } else if (mode == 2.) {
-    vec2 mirror = (abs(uv * 2. - 1.) * 2. - 1.) * vec2(2.32, .44);
-    density = vec3(smoothstep(.5, .52, word(mirror)));
+    density = vec3(text(abs(uv * 2. - 1.) * vec2(3., 2.) - 1., false));
   } else {
     density = vec3(lettering(p), lettering(p * .99), lettering(p * .98));
   }

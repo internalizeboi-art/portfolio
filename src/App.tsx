@@ -58,7 +58,7 @@ export default function App() {
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-art page-width">
+        <div className="hero-art">
           <ShaderCanvas variant="hero" {...shaderSettings} className="hero-shader" fallback={<span className="hero-fallback">INTERNALIZE</span>} />
           <span className="sr-only">INTERNALIZE 字母延展、色散与实心描边切换的动态主视觉</span>
         </div>

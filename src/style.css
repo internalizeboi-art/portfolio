@@ -75,7 +75,7 @@ main { overflow: clip; }
 .pause-symbol { display: block; width: 10px; height: 13px; border-inline: 3px solid currentColor; }
 .play-symbol { display: block; width: 0; height: 0; border-block: 7px solid transparent; border-left: 10px solid currentColor; }
 .hero { padding-top: clamp(20px, 2.7vw, 48px); }
-.hero-art { height: clamp(290px, min(32vw, 54svh), 490px); }
+.hero-art { width: min(100%, 1600px); height: clamp(320px, 35vw, 535px); margin-inline: auto; position: relative; }
 .shader-surface { position: relative; width: 100%; height: 100%; isolation: isolate; }
 .shader-surface canvas, .shader-fallback { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .shader-surface canvas { opacity: 0; }
@@ -84,7 +84,7 @@ main { overflow: clip; }
 .hero-fallback { display: grid; height: 100%; place-content: center; font-size: clamp(38px,12.5vw,185px); font-weight: 400; letter-spacing: -.055em; }
 .shader-fibers .shader-fallback { background: radial-gradient(ellipse at 40% 75%,var(--line),transparent 70%),var(--surface); }
 .shader-clouds .shader-fallback { background: linear-gradient(#465968,#d68e6b 54%,#55656c); }
-.hero-caption { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 32px; padding-block: clamp(36px, 4.1vw, 68px) clamp(54px, 5.7vw, 92px); }
+.hero-caption { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 32px; padding-block: 28px clamp(54px, 5.7vw, 92px); }
 .hero-caption p, .hero-caption h1 { margin: 0; }
 .hero h1 { font-size: clamp(38px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.055em; line-height: 1.18; }
 .hero-identity p { margin-top: 8px; font-size: clamp(16px, 1.45vw, 21px); letter-spacing: -.035em; color: var(--muted); }
@@ -153,8 +153,8 @@ main { overflow: clip; }
   .site-header nav a { padding-inline: 8px; }
   .display-controls { grid-column: 2; grid-row: 1; margin-right: -12px; }
   .hero { padding-top: 24px; }
-  .hero-art { height: clamp(176px, 50vw, 314px); }
-  .hero-caption { padding-block: 34px 48px; grid-template-columns: 1fr auto; gap: 25px 12px; }
+  .hero-art { height: clamp(230px, 57vw, 390px); }
+  .hero-caption { padding-block: 24px 48px; grid-template-columns: 1fr auto; gap: 25px 12px; }
   .hero h1 { font-size: clamp(32px, 7vw, 40px); }
   .hero-identity p { font-size: 15px; margin-top: 5px; }
   .hero-focus { grid-column: 1 / -1; }
