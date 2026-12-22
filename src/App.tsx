@@ -43,6 +43,7 @@ export default function App() {
           <a href="#work">作品</a>
           <a href="#practice">方向</a>
           <a href="#contact">联系</a>
+          <a href="https://linksourcegames.com/" target="_blank" rel="noopener noreferrer" aria-label="工作室官网（在新标签页打开）">工作室 <span aria-hidden="true">↗</span></a>
         </nav>
         <div className="display-controls">
           <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} aria-label={paused ? "播放动效" : "暂停动效"}>
