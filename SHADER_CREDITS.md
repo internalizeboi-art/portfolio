@@ -8,16 +8,17 @@ work. The reserved project areas are explicitly labeled as placeholders.
 
 - **Emissive Ikura**, amagitakayosi: https://www.shadertoy.com/view/lflGRS
   - `src/heroShader.ts` directly ports the original text code and
-    uses the original Shadertoy SDF font atlas, not a system-font approximation.
-  - Retained: glyph alpha-distance sampling and thresholds, the `.34`/`.675`
+    uses eight distance fields extracted from the Shadertoy font atlas.
+  - Retained: glyph alpha-distance sampling, the `.34`/`.675`
     coordinate plateau that extends strokes, `.99`/`.98` RGB coordinate scales,
-    six-row timing gates, and the four-mode, nine-second animation sequence.
+    six staggered rows, and the four-mode, nine-second animation sequence.
   - Adaptations: REACTION becomes INTERNALIZE; the original C/T extension
     becomes an E/R extension; the extra letters are positioned and centered.
     The central object, vignette and whole-panel inversion are removed.
     The canvas is transparent, with theme-aware lettering composited over the
     page background. The bright second text pass becomes a lighter ink impression.
-    The two brief overlay phases are held steady instead of flashing at 50 Hz.
+    The two brief overlays are steady. Each pixel samples one row per channel.
+    Soft transitions and a moving band of solid lettering keep the word visible.
 - **iridescent fibers**, evesira: https://www.shadertoy.com/view/tffSDr
   - The fiber fragment in `src/shaders.ts` is adapted from this work, with the
     trigonometric recurrence, multiplied powers and early rejection informed
@@ -53,10 +54,12 @@ was checked on 2026-09-12: https://www.shadertoy.com/terms
 
 ## Font
 
-The hero uses Otavio Good's 1024 x 1024 Shadertoy font atlas unchanged:
+The source is Otavio Good's 1024 x 1024 Shadertoy font atlas:
 https://www.shadertoy.com/media/a/08b42b43ae9d3c0605da11d0eac86618ea888e62cdd9518ee8b9097488b31560.png
 Generator and original atlas: https://github.com/otaviogood/shader_fontgen
-Local copy: `public/textures/shadertoy-font.png`.
+The original is in `public/textures/shadertoy-font.png`. The hero loads only
+`public/textures/internalize-sdf.png` (512 x 64), containing the unchanged
+alpha channel of the eight cells I, N, T, E, R, A, L and Z, in that order.
 The generator source is marked CC0. The Noto font license is included in
 `public/textures/Noto-OFL.txt`; the atlas is credited separately from shader code.
 

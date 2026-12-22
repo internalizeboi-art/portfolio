@@ -38,12 +38,12 @@ export default function App() {
     <main id="top">
       <a className="skip-link" href="#work">跳到作品区域</a>
       <header className="site-header page-width">
-        <a className="wordmark" href="#top" aria-label="回到首页">internalize.cn</a>
+        <a className="wordmark" href="#top" aria-label="internalize.cn，回到首页">internalize<span>.cn</span></a>
         <nav aria-label="主导航">
           <a href="#work">作品</a>
           <a href="#practice">方向</a>
           <a href="#contact">联系</a>
-          <a href="https://linksourcegames.com/" target="_blank" rel="noopener noreferrer" aria-label="工作室官网（在新标签页打开）">工作室 <span aria-hidden="true">↗</span></a>
+          <a href="https://linksourcegames.com/" target="_blank" rel="noopener noreferrer" className="studio-link" title="LINK SOURCE STUDIO" aria-label="工作室官网 LINK SOURCE STUDIO（在新标签页打开）">工作室 <span aria-hidden="true">↗</span></a>
         </nav>
         <div className="display-controls">
           <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} aria-label={paused ? "播放动效" : "暂停动效"}>
@@ -58,15 +58,20 @@ export default function App() {
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-identity page-width">吕茂淞 <span>Character Technical Artist</span></div>
-        <div className="hero-art">
+        <div className="hero-art page-width">
           <ShaderCanvas variant="hero" {...shaderSettings} className="hero-shader" fallback={<span className="hero-fallback">INTERNALIZE</span>} />
           <span className="sr-only">INTERNALIZE 字母延展、色散与实心描边切换的动态主视觉</span>
         </div>
         <div className="hero-caption page-width">
-          <h1 id="hero-title">角色技术，<br className="mobile-break" />落到制作。</h1>
-          <p>DCC 自动化、实时材质、角色管线。</p>
-          <a className="work-link" href="#work" aria-label="查看作品区域"><span>查看作品</span><span aria-hidden="true">↗</span></a>
+          <div className="hero-identity">
+            <h1 id="hero-title">吕茂淞</h1>
+            <p lang="en">Character Technical Artist</p>
+          </div>
+          <div className="hero-focus">
+            <p>角色技术，落到制作。</p>
+            <p>DCC 自动化、实时材质、角色管线。</p>
+          </div>
+          <a className="work-link" href="#work"><span>查看作品</span><span aria-hidden="true">↓</span></a>
         </div>
       </section>
 

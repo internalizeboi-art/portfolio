@@ -42,9 +42,8 @@ export default function ShaderCanvas({ variant, dark, paused, impulse = 0, class
 
     const uploadType = async () => {
       if (variant !== "hero") return;
-      // Use the original Shadertoy SDF atlas, including its alpha distance field.
-      // Canvas-rendered system fonts cannot reproduce the source's glyph shapes.
-      const response = await fetch(new URL("textures/shadertoy-font.png", document.baseURI));
+      // Only the eight glyphs used in INTERNALIZE, with their original SDF alpha.
+      const response = await fetch(new URL("textures/internalize-sdf.png", document.baseURI));
       if (!response.ok) throw new Error(`Font atlas: HTTP ${response.status}`);
       const bitmap = await createImageBitmap(await response.blob(), { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
       if (disposed) bitmap.close();
