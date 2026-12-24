@@ -63,12 +63,28 @@ function Stormframe({ obscured }: { obscured: boolean }) {
 }
 
 function Movie({ frame }: { frame: Frame }) {
+  const player = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   const src = folder + frame.clip + ".mp4";
 
+  useLayoutEffect(() => {
+    const video = player.current!;
+    // The viewer opened from a click. Don't wait for a full-playback buffer.
+    video.src = src;
+    void video.play().catch(() => {
+      // A browser can require tapping its own play button.
+      if (video.error) setFailed(true);
+    });
+    return () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [src]);
+
   return (
     <>
-      <video src={src} poster={picture(frame.image)} controls playsInline autoPlay
+      <video ref={player} poster={picture(frame.image)} controls playsInline
         aria-label={frame.title} onError={() => setFailed(true)} />
       {failed && <a className="video-file" href={src}>在浏览器中单独打开视频 ↗</a>}
     </>
