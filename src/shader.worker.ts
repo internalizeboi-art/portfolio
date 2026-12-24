@@ -5,7 +5,7 @@ self.onmessage = (event: MessageEvent<ShaderMessage>) => {
   const message = event.data;
   try {
     if (message.type === "init") {
-      renderer = createShaderRenderer(message.canvas, message.variant, message.settings,
+      renderer = createShaderRenderer(message.canvas, message.settings,
         (ready, error) => self.postMessage({ ready, error }));
     } else if (message.type === "settings") {
       renderer?.update(message.settings);

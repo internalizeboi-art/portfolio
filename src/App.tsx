@@ -1,17 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import ShaderCanvas from "./ShaderCanvas";
+import Portfolio from "./Portfolio";
 
 const references = [
   ["Emissive Ikura", "amagitakayosi", "lflGRS", "氛围与文字色散"],
-  ["iridescent fibers", "evesira / markg85", "tffSDr", "虹彩细线与计算优化"],
-  ["up in the cloud sea", "mdb", "Ndc3zl", "分层云海与色阶"],
-  ["happy bouncing variation 1", "leon", "ftGXR1", "弹跳与挤压形变"],
 ];
 
 export default function App() {
   const [dark, setDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
   const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [bounce, setBounce] = useState(0);
+
+  useLayoutEffect(() => {
+    // The initial fragment can arrive before React has mounted its target.
+    if (window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+    }
+  }, []);
 
   useEffect(() => {
     const scheme = window.matchMedia("(prefers-color-scheme: dark)");
@@ -59,7 +63,7 @@ export default function App() {
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-art">
-          <ShaderCanvas variant="hero" {...shaderSettings} className="hero-shader" fallback={<span className="hero-fallback">INTERNALIZE</span>} />
+          <ShaderCanvas {...shaderSettings} className="hero-shader" fallback={<span className="hero-fallback">INTERNALIZE</span>} />
           <span className="sr-only">INTERNALIZE 字母延展、色散与实心描边切换的动态主视觉</span>
         </div>
         <div className="hero-caption page-width">
@@ -75,33 +79,7 @@ export default function App() {
         </div>
       </section>
 
-      <section id="work" className="work-section page-width" aria-labelledby="work-title">
-        <div className="section-heading">
-          <h2 id="work-title">作品</h2>
-          <p>内容正在整理，先为它们留一个位置。</p>
-        </div>
-        <div className="work-grid">
-          <article className="work-slot work-slot-wide">
-            <div className="slot-visual fiber-visual">
-              <ShaderCanvas variant="fibers" {...shaderSettings} />
-              <span className="slot-watermark" aria-hidden="true">work in<br />progress.</span>
-            </div>
-            <div className="slot-caption">
-              <h3>工具与流程</h3>
-              <span>项目内容预留</span>
-            </div>
-          </article>
-          <article className="work-slot work-slot-small">
-            <div className="slot-visual cloud-visual">
-              <ShaderCanvas variant="clouds" {...shaderSettings} />
-            </div>
-            <div className="slot-caption">
-              <h3>角色与材质</h3>
-              <span>项目内容预留</span>
-            </div>
-          </article>
-        </div>
-      </section>
+      <Portfolio />
 
       <section id="practice" className="practice page-width" aria-labelledby="practice-title">
         <h2 id="practice-title">实践方向</h2>
@@ -118,17 +96,14 @@ export default function App() {
           <h2 id="contact-title">聊聊角色技术。</h2>
           <a className="email-link" href="mailto:2630466370@qq.com">2630466370@qq.com <span aria-hidden="true">↗</span></a>
         </div>
-        <button className="mascot" type="button" onClick={() => setBounce(bounce + 1)} aria-label="让小家伙跳一下" disabled={paused}>
-          <ShaderCanvas variant="bounce" {...shaderSettings} impulse={bounce} />
-          <span>{paused ? "休息一下" : "戳一下"}</span>
-        </button>
+        <a className="top-link" href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
       </section>
 
       <footer className="site-footer page-width">
         <div className="footer-line"><span>吕茂淞</span><span>© 2026 internalize.cn</span></div>
         <details className="credits">
           <summary>视觉参考与致谢</summary>
-          <p>首页文字移植自 Emissive Ikura 的着色器。光纤效果包含原作与评论区优化思路的改编。</p>
+          <p>首页文字动效改编自 Emissive Ikura。</p>
           <ul>{references.map(([title, author, id, use]) => (
             <li key={id}><a href={`https://www.shadertoy.com/view/${id}`} target="_blank" rel="noreferrer">{title}</a><span>{author} / {use}</span></li>
           ))}</ul>

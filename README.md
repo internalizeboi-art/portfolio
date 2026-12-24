@@ -19,27 +19,29 @@ pnpm run dev:pages
 pnpm run build:pages
 ```
 
-## Visual studies
+## Projects
 
-The page has reserved project areas and four native WebGL 2 canvases: the adapted
-Emissive Ikura typography on a transparent canvas, iridescent fibers, layered clouds and a
-small interactive character. These are visual studies, not finished portfolio
-case studies. References, attribution and the adapted shader licenses are in
-[SHADER_CREDITS.md](./SHADER_CREDITS.md).
+STORMFRAME leads with the team trailer. Seven project studies follow with
+individual images and short demonstrations in `public/selected`. The animated
+homepage wordmark is documented in [SHADER_CREDITS.md](./SHADER_CREDITS.md).
 
 - `src/shaders.ts`: shader math, colors, timing and effects.
 - `src/heroShader.ts`: the original SDF typography, glyph extension and sequence.
 - `src/ShaderCanvas.tsx`: visibility, text texture and canvas lifecycle.
 - `src/shaderRenderer.ts` and `src/shader.worker.ts`: shared rendering and worker.
-- `src/App.tsx`: content, project placeholders and controls.
-- `src/style.css`: layout, responsive rules and theme tokens.
+- `src/App.tsx`: main page and display controls.
+- `src/Portfolio.tsx` and `src/projects.ts`: gallery, project videos and case notes.
+- `src/style.css` and `src/portfolio.css`: responsive layout and theme tokens.
+
+The trailer loads on playback. Each demonstration is scoped to its own project.
+Still images support swiping and arrow keys. The material comparison uses
+a native range input. The Space Grotesk WOFF2 files retain the original glyphs.
 
 The page follows system appearance and reduced-motion preferences. Visitors can
-switch appearance or pause animation in the header. Offscreen and hidden-page
-canvases start only when they enter view, and hidden canvases stop animating.
-Rendering runs in an OffscreenCanvas worker where supported, with a 30 fps
-ceiling. Pixel budgets are 240,000 on phones and 900,000 on larger viewports.
-The text falls back to HTML if WebGL is unavailable, and canvases rebuild after
-context restoration. Fonts are self-hosted under `public/fonts`.
+switch appearance or pause animation in the header. The hero stops animating
+when it leaves the viewport or the page is hidden. Rendering runs in an
+OffscreenCanvas worker where supported, with a 30 fps ceiling. Pixel budgets
+are 240,000 on phones and 900,000 on larger viewports. The text falls back to
+HTML if WebGL is unavailable. Fonts are self-hosted under `public/fonts`.
 
 Type check: `pnpm exec tsc --noEmit --incremental false`.

@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { ShaderVariant } from "./shaders";
 import type { RenderSettings, ShaderMessage, ShaderRenderer } from "./shaderRenderer";
 
-type Props = { variant: ShaderVariant; dark: boolean; paused: boolean; impulse?: number; className?: string; fallback?: ReactNode };
+type Props = { dark: boolean; paused: boolean; className?: string; fallback?: ReactNode };
 
-export default function ShaderCanvas({ variant, dark, paused, impulse = 0, className = "", fallback }: Props) {
-  const surfaceRef = useRef<HTMLDivElement>(null);
-  const controls = useRef({ dark, paused, impulse });
+export default function ShaderCanvas({ dark, paused, className = "", fallback }: Props) {
+  const surfaceRef = useRef<HTMLSpanElement>(null);
+  const controls = useRef({ dark, paused });
   const update = useRef<(() => void) | null>(null);
   const [ready, setReady] = useState(false);
 
-  useEffect(() => { controls.current = { dark, paused, impulse }; update.current?.(); }, [dark, paused, impulse]);
+  useEffect(() => { controls.current = { dark, paused }; update.current?.(); }, [dark, paused]);
 
   useEffect(() => {
     const surface = surfaceRef.current;
@@ -23,25 +22,22 @@ export default function ShaderCanvas({ variant, dark, paused, impulse = 0, class
     let canvas: HTMLCanvasElement | null = null;
     let width = 1;
     let height = 1;
-    let pointerFrame = 0;
-    let target: [number, number] = [.5, .5];
 
     const status = (isReady: boolean, error?: string) => {
       if (disposed) return;
       setReady(isReady);
-      if (error) console.error(`[${variant} shader]`, error);
+      if (error) console.error("[hero shader]", error);
     };
     const send = (message: Exclude<ShaderMessage, { type: "init" }>) => {
       if (worker) worker.postMessage(message, message.type === "text" ? [message.bitmap] : []);
       else if (renderer && message.type === "text") renderer.setText(message.bitmap);
       else if (renderer && message.type === "settings") renderer.update(message.settings);
     };
-    const current = (): RenderSettings => ({ ...controls.current, active: visible && !document.hidden, width, height, pointer: target });
+    const current = (): RenderSettings => ({ ...controls.current, active: visible && !document.hidden, width, height });
     const refresh = () => send({ type: "settings", settings: current() });
     update.current = refresh;
 
     const uploadType = async () => {
-      if (variant !== "hero") return;
       // Only the eight glyphs used in INTERNALIZE, with their original SDF alpha.
       const response = await fetch(new URL("textures/internalize-sdf.png", document.baseURI));
       if (!response.ok) throw new Error(`Font atlas: HTTP ${response.status}`);
@@ -54,7 +50,7 @@ export default function ShaderCanvas({ variant, dark, paused, impulse = 0, class
       started = true;
       // A fresh element per effect also supports React StrictMode's cleanup/remount.
       canvas = document.createElement("canvas");
-      canvas.dataset.shader = variant;
+      canvas.dataset.shader = "hero";
       surface.append(canvas);
       try {
         if (typeof canvas.transferControlToOffscreen === "function" && typeof Worker !== "undefined") {
@@ -62,12 +58,12 @@ export default function ShaderCanvas({ variant, dark, paused, impulse = 0, class
           worker.onmessage = (event: MessageEvent<{ ready: boolean; error?: string }>) => status(event.data.ready, event.data.error);
           worker.onerror = event => status(false, event.message);
           const offscreen = canvas.transferControlToOffscreen();
-          worker.postMessage({ type: "init", canvas: offscreen, variant, settings: current() } satisfies ShaderMessage, [offscreen]);
+          worker.postMessage({ type: "init", canvas: offscreen, settings: current() } satisfies ShaderMessage, [offscreen]);
           canvas.dataset.renderer = "worker";
         } else {
           const { createShaderRenderer } = await import("./shaderRenderer");
           if (disposed) return;
-          renderer = createShaderRenderer(canvas, variant, current(), status);
+          renderer = createShaderRenderer(canvas, current(), status);
           canvas.dataset.renderer = "main";
         }
         await uploadType();
@@ -85,41 +81,28 @@ export default function ShaderCanvas({ variant, dark, paused, impulse = 0, class
       if (visible && !document.hidden) void start();
       refresh();
     };
-    const move = (event: PointerEvent) => {
-      if (controls.current.paused) return;
-      const box = surface.getBoundingClientRect();
-      target = [(event.clientX-box.left)/box.width, 1-(event.clientY-box.top)/box.height];
-      // At most one tiny pointer message per display frame; no React render.
-      if (!pointerFrame) pointerFrame = requestAnimationFrame(() => { pointerFrame = 0; send({ type: "settings", settings: { pointer: target } }); });
-    };
-    const leave = () => { target = [.5,.5]; send({ type: "settings", settings: { pointer: target } }); };
     const intersection = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; activeChanged(); }, { rootMargin: "40px" });
     const sizes = new ResizeObserver(resize);
     resize();
     intersection.observe(surface);
     sizes.observe(surface);
-    surface.addEventListener("pointermove", move, { passive: true });
-    surface.addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", activeChanged);
 
     return () => {
       disposed = true;
       update.current = null;
-      cancelAnimationFrame(pointerFrame);
       intersection.disconnect();
       sizes.disconnect();
-      surface.removeEventListener("pointermove", move);
-      surface.removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", activeChanged);
       worker?.terminate();
       renderer?.dispose();
       canvas?.remove();
     };
-  }, [variant]);
+  }, []);
 
   return (
-    <div ref={surfaceRef} className={`shader-surface shader-${variant} ${className}`} data-ready={ready} data-paused={paused} aria-hidden="true">
-      <div className="shader-fallback">{fallback}</div>
-    </div>
+    <span ref={surfaceRef} className={`shader-surface shader-hero ${className}`} data-ready={ready} data-paused={paused} aria-hidden="true">
+      <span className="shader-fallback">{fallback}</span>
+    </span>
   );
 }

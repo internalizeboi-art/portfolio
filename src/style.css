@@ -3,14 +3,14 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/space-grotesk-regular.ttf") format("truetype");
+  src: url("/fonts/space-grotesk-regular.woff2") format("woff2");
 }
 @font-face {
   font-family: "Space Grotesk";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("/fonts/space-grotesk-semibold.ttf") format("truetype");
+  src: url("/fonts/space-grotesk-semibold.woff2") format("woff2");
 }
 
 :root {
@@ -76,14 +76,12 @@ main { overflow: clip; }
 .play-symbol { display: block; width: 0; height: 0; border-block: 7px solid transparent; border-left: 10px solid currentColor; }
 .hero { padding-top: clamp(20px, 2.7vw, 48px); }
 .hero-art { width: min(100%, 1600px); height: clamp(320px, 35vw, 535px); margin-inline: auto; position: relative; }
-.shader-surface { position: relative; width: 100%; height: 100%; isolation: isolate; }
+.shader-surface { display: block; position: relative; width: 100%; height: 100%; isolation: isolate; }
 .shader-surface canvas, .shader-fallback { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .shader-surface canvas { opacity: 0; }
 .shader-surface[data-ready="true"] canvas { opacity: 1; }
 .shader-surface[data-ready="true"] .shader-fallback { visibility: hidden; }
 .hero-fallback { display: grid; height: 100%; place-content: center; font-size: clamp(38px,12.5vw,185px); font-weight: 400; letter-spacing: -.055em; }
-.shader-fibers .shader-fallback { background: radial-gradient(ellipse at 40% 75%,var(--line),transparent 70%),var(--surface); }
-.shader-clouds .shader-fallback { background: linear-gradient(#465968,#d68e6b 54%,#55656c); }
 .hero-caption { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 32px; padding-block: 28px clamp(54px, 5.7vw, 92px); }
 .hero-caption p, .hero-caption h1 { margin: 0; }
 .hero h1 { font-size: clamp(38px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.055em; line-height: 1.18; }
@@ -93,34 +91,19 @@ main { overflow: clip; }
 .work-link { display: inline-flex; align-items: center; gap: 32px; min-height: 48px; font-size: 15px; border-bottom: 1px solid var(--ink); justify-self: end; }
 .work-link > span:last-child { font: 24px/1 "Space Grotesk", sans-serif; transition: transform .25s var(--ease); }
 .work-link:hover > span:last-child { transform: translateY(3px); }
-.work-section { padding-block: 56px 100px; border-top: 1px solid var(--line); }
-.section-heading { margin-bottom: 43px; }
-.section-heading h2 { font-size: clamp(30px,4.2vw,60px); font-weight: 400; letter-spacing: -.075em; line-height: 1.2; margin: 0 0 16px; }
-.section-heading p { font-size: 12px; line-height: 1.8; margin: 0; color: var(--muted); }
-.work-grid { display: grid; grid-template-columns: 1.48fr 1fr; gap: 44px; align-items: start; }
-.work-slot { min-width: 0; }
-.work-slot-small { padding-top: 100px; }
-.slot-visual { width: 100%; height: clamp(230px,27vw,410px); overflow: hidden; position: relative; background: var(--surface); }
-.cloud-visual { height: clamp(220px,24vw,360px); }
-.slot-watermark { position: absolute; top: 28px; left: 32px; pointer-events: none; color: var(--ink); opacity: .63; font-size: clamp(29px,4.1vw,58px); letter-spacing: -.08em; line-height: .93; }
-.slot-caption { padding-top: 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
-.slot-caption h3 { font-weight: 400; font-size: 15px; margin: 0; letter-spacing: -.04em; }
-.slot-caption > span { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .practice { display: grid; grid-template-columns: .6fr 1.4fr; gap: 65px; padding-block: 45px 85px; }
 .practice > h2 { font-size: 16px; font-weight: 400; margin: 16px 0 0; }
 .practice-list > div { display: flex; gap: 24px; justify-content: space-between; padding: 17px 0; border-bottom: 1px solid var(--line); }
 .practice-list h3 { font-size: 17px; font-weight: 400; margin: 0; letter-spacing: -.04em; }
 .practice-list p { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
-.contact { padding-block: 75px 65px; display: grid; grid-template-columns: 1fr 240px; align-items: center; gap: 80px; border-top: 1px solid var(--line); }
+.contact { padding-block: 75px 65px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); }
+.top-link { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; white-space: nowrap; color: var(--muted); font-size: 13px; }
+.top-link span { font-size: 19px; }
+.top-link:hover { color: var(--ink); }
 .contact-copy > p { margin: 0 0 27px; color: var(--muted); font-size: 12px; }
 .contact h2 { margin: 0 0 30px; font-size: clamp(30px,4.5vw,64px); font-weight: 400; line-height: 1.2; letter-spacing: -.07em; }
 .email-link { display: inline-flex; align-items: center; gap: 32px; padding-block: 8px; font-size: clamp(17px,2vw,25px); letter-spacing: -.045em; }
 .email-link:hover { color: var(--accent); }
-.mascot { display: block; height: 245px; padding: 0; border: 0; background: none; border-radius: 0; position: relative; }
-.mascot .shader-surface { height: 225px; }
-.mascot > span { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); opacity: 0; transition: opacity .2s; }
-.mascot:hover > span, .mascot:focus-visible > span, .mascot:disabled > span { opacity: 1; }
-.mascot:disabled { cursor: default; }
 .site-footer { padding-bottom: 32px; }
 .footer-line { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 25px; color: var(--muted); font-size: 10px; }
 .credits { margin-top: 19px; font-size: 10px; color: var(--muted); }
@@ -139,12 +122,6 @@ main { overflow: clip; }
   .hero-caption { gap: 22px; grid-template-columns: 1fr 1.2fr auto; }
   .hero-focus p + p { font-size: 14px; }
   .work-link { gap: 18px; }
-  .work-grid { gap: 26px; }
-  .slot-caption { display: block; }
-  .slot-caption > span { display: block; margin-top: 9px; }
-  .contact { gap: 28px; grid-template-columns: 1fr 180px; }
-  .mascot { height: 210px; }
-  .mascot .shader-surface { height: 190px; }
 }
 @media (max-width: 767px) {
   .site-header { grid-template-columns: 1fr auto; gap: 0; padding-top: 8px; }
@@ -162,30 +139,16 @@ main { overflow: clip; }
   .hero-focus p + p { margin-top: 4px; }
   .work-link { grid-row: 1; grid-column: 2; font-size: 14px; min-height: 44px; gap: 14px; }
   .work-link > span:last-child { font-size: 21px; }
-  .work-section { padding-block: 40px 62px; }
-  .section-heading { margin-bottom: 28px; }
-  .section-heading h2 { font-size: 32px; margin-bottom: 13px; }
-  .section-heading p { font-size: 11px; }
-  .work-grid { display: block; }
-  .work-slot-small { padding-top: 42px; }
-  .slot-visual { height: 270px; }
-  .cloud-visual { height: 270px; }
-  .slot-watermark { top: 25px; left: 24px; font-size: 42px; }
-  .slot-caption { display: flex; padding-top: 17px; }
-  .slot-caption h3 { font-size: 14px; }
-  .slot-caption > span { margin: 0; font-size: 10px; }
   .practice { display: block; padding-block: 0 58px; }
   .practice > h2 { margin: 0 0 18px; font-size: 14px; }
   .practice-list h3 { font-size: 14px; }
   .practice-list p { font-size: 10px; }
   .practice-list > div { padding-block: 17px; gap: 14px; }
-  .contact { grid-template-columns: 1fr 95px; gap: 8px; padding-block: 46px 43px; }
+  .contact { padding-block: 46px 43px; gap: 12px; }
+  .top-link { gap: 6px; font-size: 12px; }
   .contact-copy > p { font-size: 10px; margin-bottom: 18px; }
   .contact h2 { font-size: 26px; margin-bottom: 13px; letter-spacing: -.075em; }
   .email-link { font-size: clamp(13px,3.55vw,20px); gap: 12px; }
-  .mascot { height: 145px; }
-  .mascot .shader-surface { height: 140px; }
-  .mascot > span { font-size: 9px; bottom: -3px; }
   .footer-line { font-size: 9px; padding-top: 20px; }
   .credits { font-size: 9px; }
   .credits li { display: block; }
@@ -195,7 +158,7 @@ main { overflow: clip; }
   .hero-identity p { font-size: 13px; }
   .hero-caption { column-gap: 8px; }
   .work-link { gap: 10px; }
-  .contact { grid-template-columns: 1fr 77px; }
+  .contact { flex-wrap: wrap; }
   .contact h2 { font-size: 24px; }
   .practice-list p { font-size: 9px; }
 }

@@ -1,8 +1,6 @@
-# Shader studies and visual references
+# Homepage typography
 
-This site combines new visual studies with adapted typography and fiber shaders. These are
-website visual experiments, not examples of the portfolio owner's prior project
-work. The reserved project areas are explicitly labeled as placeholders.
+The animated wordmark is a website effect. The projects shown below it have separate credits.
 
 ## References
 
@@ -19,35 +17,15 @@ work. The reserved project areas are explicitly labeled as placeholders.
     page background. The bright second text pass becomes a lighter ink impression.
     The two brief overlays are steady. Each pixel samples one row per channel.
     Inactive rows are transparent between the two staggered passes.
-- **iridescent fibers**, evesira: https://www.shadertoy.com/view/tffSDr
-  - The fiber fragment in `src/shaders.ts` is adapted from this work, with the
-    trigonometric recurrence, multiplied powers and early rejection informed
-    by **markg85's comment dated 2026-06-15** on the same page.
-  - Changes include a fixed integer layer count, timing, line width,
-    antialiasing, theme-aware colors and page layout. The comment's reported
-    fourfold speedup is specific to its author's hardware; no such speedup is
-    claimed for this website.
-- **up in the cloud sea**, mdb: https://www.shadertoy.com/view/Ndc3zl
-  - Inspired the layered cloud silhouettes, discrete colors and parallax.
-  - The site's illustration uses newly written value-noise layers. It does not
-    use the original Buffer A, landscape, train or bridge code.
-- **happy bouncing variation 1**, Leon Denise: https://www.shadertoy.com/view/ftGXR1
-  - Inspired the small character's bounce, squash/stretch and delayed face.
-  - The site has a new single-character SDF drawing in `src/mascotShader.ts`,
-    with an asymmetric silhouette, protruding eyes, ceramic shading and a
-    staged anticipation / flight / landing animation.
-    The original work labels its license "hippie love conspiracy".
 
-## License of the visual shader collection
+## License
 
-The adapted typography and fiber work and the website's visual shader collection in
-`src/shaders.ts`, `src/heroShader.ts` and `src/mascotShader.ts` are distributed under **CC BY-NC-SA 3.0**:
-https://creativecommons.org/licenses/by-nc-sa/3.0/
+The wordmark shader in `src/shaders.ts` and `src/heroShader.ts` is distributed
+under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/).
 
-Attribution for the typography: amagitakayosi (original Emissive Ikura shader).
-Attribution for the fiber study: evesira (original), markg85 (optimization
-comment), with website adaptation prepared using Codex for internalize.cn.
-Retain this attribution and the license when sharing or adapting this collection.
+The original Emissive Ikura shader is by amagitakayosi. Codex assisted with
+the adaptation for internalize.cn. Retain this attribution and the license
+when sharing or adapting the shader.
 
 Shadertoy's default license for shader code without a specific license header
 was checked on 2026-09-12: https://www.shadertoy.com/terms

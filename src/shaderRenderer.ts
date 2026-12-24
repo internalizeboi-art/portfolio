@@ -1,13 +1,11 @@
-import { fragments, vertexShader, type ShaderVariant } from "./shaders";
+import { fragmentShader, vertexShader } from "./shaders";
 
 export type RenderSettings = {
   dark: boolean;
   paused: boolean;
   active: boolean;
-  impulse: number;
   width: number;
   height: number;
-  pointer: [number, number];
 };
 
 export type ShaderRenderer = {
@@ -17,17 +15,16 @@ export type ShaderRenderer = {
 };
 
 export type ShaderMessage =
-  | { type: "init"; canvas: OffscreenCanvas; variant: ShaderVariant; settings: RenderSettings }
+  | { type: "init"; canvas: OffscreenCanvas; settings: RenderSettings }
   | { type: "settings"; settings: Partial<RenderSettings> }
   | { type: "text"; bitmap: ImageBitmap };
 
 export function createShaderRenderer(
   canvas: HTMLCanvasElement | OffscreenCanvas,
-  variant: ShaderVariant,
   initial: RenderSettings,
   status: (ready: boolean, error?: string) => void,
 ): ShaderRenderer {
-  const gl = canvas.getContext("webgl2", { alpha: variant === "hero", premultipliedAlpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" }) as WebGL2RenderingContext | null;
+  const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" }) as WebGL2RenderingContext | null;
   if (!gl) throw new Error("WebGL 2 is unavailable");
   let settings = { ...initial };
   let disposed = false;
@@ -35,15 +32,14 @@ export function createShaderRenderer(
   let ready = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last = 0;
-  let elapsed = variant === "hero" ? 1.5 : 3.8;
-  let impulseTime = -10;
+  let elapsed = 1.5;
+
   let bitmap: ImageBitmap | null = null;
   let program: WebGLProgram | null = null;
   let buffer: WebGLBuffer | null = null;
   let texture: WebGLTexture | null = null;
   let shaders: WebGLShader[] = [];
   let uniforms: Record<string, WebGLUniformLocation | null> = {};
-  const pointer = [.5, .5];
 
   const releaseGpu = () => {
     shaders.forEach(shader => gl.deleteShader(shader));
@@ -71,7 +67,7 @@ export function createShaderRenderer(
     program = gl.createProgram();
     if (!program) throw new Error("Unable to allocate shader program");
     gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexShader));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragments[variant]));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentShader));
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Shader link failed");
     gl.useProgram(program);
@@ -88,7 +84,7 @@ export function createShaderRenderer(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
-    uniforms = Object.fromEntries(["resolution", "time", "pointer", "dark", "impulse", "text"].map(name => [name, gl.getUniformLocation(program!, `u_${name}`)]));
+    uniforms = Object.fromEntries(["resolution", "time", "dark", "text"].map(name => [name, gl.getUniformLocation(program!, `u_${name}`)]));
     canvas.width = settings.width;
     canvas.height = settings.height;
     gl.viewport(0, 0, settings.width, settings.height);
@@ -97,21 +93,14 @@ export function createShaderRenderer(
 
   const draw = () => {
     timer = undefined;
-    if (disposed || lost || !settings.active || (variant === "hero" && !bitmap)) return;
+    if (disposed || lost || !settings.active || !bitmap) return;
     const now = performance.now();
     const delta = last ? Math.min((now-last)/1000, .1) : 0;
     last = now;
-    if (!settings.paused) {
-      elapsed += delta;
-      const ease = 1-Math.exp(-delta*6);
-      pointer[0] += (settings.pointer[0]-pointer[0])*ease;
-      pointer[1] += (settings.pointer[1]-pointer[1])*ease;
-    }
+    if (!settings.paused) elapsed += delta;
     gl.uniform2f(uniforms.resolution, settings.width, settings.height);
     gl.uniform1f(uniforms.time, elapsed);
-    gl.uniform2f(uniforms.pointer, pointer[0], pointer[1]);
     gl.uniform1f(uniforms.dark, settings.dark ? 1 : 0);
-    gl.uniform1f(uniforms.impulse, Math.max(0,1-(elapsed-impulseTime)/1.4));
     gl.uniform1i(uniforms.text, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!ready) { ready = true; status(true); }
@@ -146,7 +135,7 @@ export function createShaderRenderer(
     update(next) {
       const old = settings;
       settings = { ...settings, ...next };
-      if (old.impulse !== settings.impulse) impulseTime = elapsed;
+
       const resized = old.width !== settings.width || old.height !== settings.height;
       if (resized && !lost) {
         canvas.width = settings.width;
