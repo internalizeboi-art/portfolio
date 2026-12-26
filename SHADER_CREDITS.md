@@ -1,6 +1,6 @@
-# Homepage typography
+# Homepage typography and background
 
-The animated wordmark is a website effect. The projects shown below it have separate credits.
+The wordmark and the background are website effects. The projects have separate credits.
 
 ## References
 
@@ -18,14 +18,19 @@ The animated wordmark is a website effect. The projects shown below it have sepa
     The two brief overlays are steady. Each pixel samples one row per channel.
     Inactive rows are transparent between the two staggered passes.
 
+- [iridescent fibers](https://www.shadertoy.com/view/tffSDr) by evesira.
+  The background uses the trigonometric recurrence suggested in markg85's
+  comment. This adaptation changes the curve layout, color phases, motion,
+  line antialiasing and transparency to keep text legible in both themes.
+
 ## License
 
-The wordmark shader in `src/shaders.ts` and `src/heroShader.ts` is distributed
+The adapted shaders in `src/shaders.ts` and `src/heroShader.ts` are distributed
 under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/).
 
 The original Emissive Ikura shader is by amagitakayosi. Codex assisted with
 the adaptation for internalize.cn. Retain this attribution and the license
-when sharing or adapting the shader.
+when sharing or adapting these shaders.
 
 Shadertoy's default license for shader code without a specific license header
 was checked on 2026-09-12: https://www.shadertoy.com/terms

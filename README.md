@@ -1,6 +1,6 @@
-# 吕茂淞｜人物技术美术作品集
+# internalize.cn / 吕茂淞
 
-Character Technical Artist portfolio focused on DCC tools, character pipeline work, and Unreal Engine character materials.
+A personal collection of games, interactive work, real-time graphics and creative tools.
 
 - Live domain: [internalize.cn](https://internalize.cn)
 - Stack: React + Vite + GitHub Pages
@@ -23,13 +23,14 @@ pnpm run build:pages
 
 STORMFRAME leads with the team trailer. Seven project studies follow with
 individual images and short demonstrations in `public/selected`. The animated
-homepage wordmark is documented in [SHADER_CREDITS.md](./SHADER_CREDITS.md).
+homepage wordmark and the iridescent background are documented in [SHADER_CREDITS.md](./SHADER_CREDITS.md).
 
 - `src/shaders.ts`: shader math, colors, timing and effects.
 - `src/heroShader.ts`: the original SDF typography, glyph extension and sequence.
 - `src/ShaderCanvas.tsx`: visibility, text texture and canvas lifecycle.
 - `src/shaderRenderer.ts` and `src/shader.worker.ts`: shared rendering and worker.
 - `src/App.tsx`: main page and display controls.
+- `public/favicon.svg`: the original slanted i mark, also used for the two PNG icons.
 - `src/Portfolio.tsx` and `src/projects.ts`: gallery, project videos and case notes.
 - `src/style.css` and `src/portfolio.css`: responsive layout and theme tokens.
 
@@ -39,9 +40,11 @@ a native range input. The Space Grotesk WOFF2 files retain the original glyphs.
 
 The page follows system appearance and reduced-motion preferences. Visitors can
 switch appearance or pause animation in the header. The hero stops animating
-when it leaves the viewport or the page is hidden. Rendering runs in an
-OffscreenCanvas worker where supported, with a 30 fps ceiling. Pixel budgets
-are 240,000 on phones and 900,000 on larger viewports. The text falls back to
+when it leaves the viewport. The fixed fiber layer then dims and freezes.
+On desktop the fibers bend toward the pointer. Touch devices use autonomous
+motion. Both layers stop on hidden tabs and honor the pause button. Rendering runs in
+OffscreenCanvas workers where supported. The wordmark has a 30 fps ceiling
+and the background has a 24 fps ceiling. The text falls back to
 HTML if WebGL is unavailable. Fonts are self-hosted under `public/fonts`.
 
 Type check: `pnpm exec tsc --noEmit --incremental false`.

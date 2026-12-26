@@ -1,4 +1,4 @@
-import { fragmentShader, vertexShader } from "./shaders";
+import { fragmentShader, vertexShader, type ShaderLayer } from "./shaders";
 
 export type RenderSettings = {
   dark: boolean;
@@ -6,6 +6,7 @@ export type RenderSettings = {
   active: boolean;
   width: number;
   height: number;
+  pointer?: [number, number];
 };
 
 export type ShaderRenderer = {
@@ -15,12 +16,13 @@ export type ShaderRenderer = {
 };
 
 export type ShaderMessage =
-  | { type: "init"; canvas: OffscreenCanvas; settings: RenderSettings }
+  | { type: "init"; canvas: OffscreenCanvas; layer: ShaderLayer; settings: RenderSettings }
   | { type: "settings"; settings: Partial<RenderSettings> }
   | { type: "text"; bitmap: ImageBitmap };
 
 export function createShaderRenderer(
   canvas: HTMLCanvasElement | OffscreenCanvas,
+  layer: ShaderLayer,
   initial: RenderSettings,
   status: (ready: boolean, error?: string) => void,
 ): ShaderRenderer {
@@ -32,7 +34,10 @@ export function createShaderRenderer(
   let ready = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last = 0;
-  let elapsed = 1.5;
+  const needsAtlas = layer === "hero";
+  const frameMs = 1000 / (needsAtlas ? 30 : 24);
+  let elapsed = needsAtlas ? 1.5 : 3.8;
+  let pointerX = 0, pointerY = 0, influence = 0;
 
   let bitmap: ImageBitmap | null = null;
   let program: WebGLProgram | null = null;
@@ -67,7 +72,7 @@ export function createShaderRenderer(
     program = gl.createProgram();
     if (!program) throw new Error("Unable to allocate shader program");
     gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexShader));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentShader));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentShader[layer]));
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Shader link failed");
     gl.useProgram(program);
@@ -84,7 +89,7 @@ export function createShaderRenderer(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
-    uniforms = Object.fromEntries(["resolution", "time", "dark", "text"].map(name => [name, gl.getUniformLocation(program!, `u_${name}`)]));
+    uniforms = Object.fromEntries(["resolution", "time", "dark", "text", "pointer"].map(name => [name, gl.getUniformLocation(program!, `u_${name}`)]));
     canvas.width = settings.width;
     canvas.height = settings.height;
     gl.viewport(0, 0, settings.width, settings.height);
@@ -93,19 +98,30 @@ export function createShaderRenderer(
 
   const draw = () => {
     timer = undefined;
-    if (disposed || lost || !settings.active || !bitmap) return;
+    if (disposed || lost || !settings.active || (needsAtlas && !bitmap)) return;
     const now = performance.now();
     const delta = last ? Math.min((now-last)/1000, .1) : 0;
     last = now;
-    if (!settings.paused) elapsed += delta;
+    if (!settings.paused) {
+      elapsed += delta;
+      if (!needsAtlas) {
+        const ease = 1 - Math.exp(-delta * 9);
+        const target = settings.pointer;
+        if (target) {
+          pointerX += (target[0] - pointerX) * ease;
+          pointerY += (target[1] - pointerY) * ease;
+        }
+        influence += ((target ? 1 : 0) - influence) * ease;
+      }
+    }
+    if (!needsAtlas) gl.uniform3f(uniforms.pointer, pointerX, pointerY, influence);
     gl.uniform2f(uniforms.resolution, settings.width, settings.height);
     gl.uniform1f(uniforms.time, elapsed);
     gl.uniform1f(uniforms.dark, settings.dark ? 1 : 0);
     gl.uniform1i(uniforms.text, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!ready) { ready = true; status(true); }
-    // Deliberately cap this ambient artwork at 30 fps, even on 180 Hz displays.
-    if (!settings.paused) timer = setTimeout(draw, Math.max(0, 1000/30-(performance.now()-now)));
+    if (!settings.paused) timer = setTimeout(draw, Math.max(0, frameMs - (performance.now() - now)));
   };
   const restart = () => {
     clearTimeout(timer);

@@ -24,7 +24,7 @@
   --gutter: clamp(22px, 4.4vw, 76px);
   --page-width: 1480px;
   --ease: cubic-bezier(.22, 1, .36, 1);
-  /* The skip link sits above the header. Shader canvases stay local. */
+  /* Keep the fixed fiber layer behind the page but above the paper. */
   background: var(--paper);
 }
 @media (prefers-color-scheme: dark) {
@@ -55,13 +55,20 @@ button { cursor: pointer; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 7px; }
 button:active, .work-link:active { transform: translateY(1px); }
 ::selection { background: var(--accent); color: #f8faf4; }
-main { overflow: clip; }
+main { overflow: clip; isolation: isolate; }
 .page-width { width: min(100%, var(--page-width)); margin-inline: auto; padding-inline: var(--gutter); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; top: 12px; left: var(--gutter); z-index: 2; padding: 14px; background: var(--ink); color: var(--paper); transform: translateY(-180%); }
 .skip-link:focus { transform: none; }
 .site-header { min-height: 84px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; }
 .wordmark { display: inline-flex; align-items: center; min-height: 44px; font-size: 22px; font-weight: 600; letter-spacing: -.068em; justify-self: start; }
+.wordmark img {
+  margin-right: 10px;
+  border-radius: 25%;
+  outline: 1px solid var(--line);
+  transition: transform .35s var(--ease);
+}
+.wordmark:hover img { transform: translateY(-2px) rotate(-8deg); }
 .wordmark span { color: var(--muted); }
 .site-header nav { display: flex; gap: clamp(18px, 2vw, 34px); align-items: center; }
 .site-header nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; gap: 5px; font-size: 14px; color: var(--muted); transition: color .2s; }
@@ -77,6 +84,26 @@ main { overflow: clip; }
 .hero { padding-top: clamp(20px, 2.7vw, 48px); }
 .hero-art { width: min(100%, 1600px); height: clamp(320px, 35vw, 535px); margin-inline: auto; position: relative; }
 .shader-surface { display: block; position: relative; width: 100%; height: 100%; isolation: isolate; }
+.shader-surface.fiber-background {
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+  width: 100%;
+  left: 0;
+  top: clamp(0px, 4svh, 64px);
+  height: clamp(390px, 49vw, 740px);
+  transition: opacity .65s var(--ease);
+}
+main[data-hero-visible="false"] .fiber-background { opacity: .16; }
+@media (prefers-contrast: more), (forced-colors: active) {
+  .shader-surface.fiber-background { display: none; }
+}
+@media (max-width: 767px) {
+  .shader-surface.fiber-background { top: 88px; height: clamp(302px, 78vw, 460px); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .shader-surface.fiber-background { top: 18px; height: 100svh; }
+}
 .shader-surface canvas, .shader-fallback { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .shader-surface canvas { opacity: 0; }
 .shader-surface[data-ready="true"] canvas { opacity: 1; }
@@ -91,16 +118,10 @@ main { overflow: clip; }
 .work-link { display: inline-flex; align-items: center; gap: 32px; min-height: 48px; font-size: 15px; border-bottom: 1px solid var(--ink); justify-self: end; }
 .work-link > span:last-child { font: 24px/1 "Space Grotesk", sans-serif; transition: transform .25s var(--ease); }
 .work-link:hover > span:last-child { transform: translateY(3px); }
-.practice { display: grid; grid-template-columns: .6fr 1.4fr; gap: 65px; padding-block: 45px 85px; }
-.practice > h2 { font-size: 16px; font-weight: 400; margin: 16px 0 0; }
-.practice-list > div { display: flex; gap: 24px; justify-content: space-between; padding: 17px 0; border-bottom: 1px solid var(--line); }
-.practice-list h3 { font-size: 17px; font-weight: 400; margin: 0; letter-spacing: -.04em; }
-.practice-list p { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
 .contact { padding-block: 75px 65px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); }
 .top-link { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; white-space: nowrap; color: var(--muted); font-size: 13px; }
 .top-link span { font-size: 19px; }
 .top-link:hover { color: var(--ink); }
-.contact-copy > p { margin: 0 0 27px; color: var(--muted); font-size: 12px; }
 .contact h2 { margin: 0 0 30px; font-size: clamp(30px,4.5vw,64px); font-weight: 400; line-height: 1.2; letter-spacing: -.07em; }
 .email-link { display: inline-flex; align-items: center; gap: 32px; padding-block: 8px; font-size: clamp(17px,2vw,25px); letter-spacing: -.045em; }
 .email-link:hover { color: var(--accent); }
@@ -126,6 +147,7 @@ main { overflow: clip; }
 @media (max-width: 767px) {
   .site-header { grid-template-columns: 1fr auto; gap: 0; padding-top: 8px; }
   .wordmark { font-size: 20px; }
+  .wordmark img { width: 29px; height: 29px; margin-right: 8px; }
   .site-header nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; margin-inline: -8px; }
   .site-header nav a { padding-inline: 8px; }
   .display-controls { grid-column: 2; grid-row: 1; margin-right: -12px; }
@@ -139,14 +161,8 @@ main { overflow: clip; }
   .hero-focus p + p { margin-top: 4px; }
   .work-link { grid-row: 1; grid-column: 2; font-size: 14px; min-height: 44px; gap: 14px; }
   .work-link > span:last-child { font-size: 21px; }
-  .practice { display: block; padding-block: 0 58px; }
-  .practice > h2 { margin: 0 0 18px; font-size: 14px; }
-  .practice-list h3 { font-size: 14px; }
-  .practice-list p { font-size: 10px; }
-  .practice-list > div { padding-block: 17px; gap: 14px; }
   .contact { padding-block: 46px 43px; gap: 12px; }
   .top-link { gap: 6px; font-size: 12px; }
-  .contact-copy > p { font-size: 10px; margin-bottom: 18px; }
   .contact h2 { font-size: 26px; margin-bottom: 13px; letter-spacing: -.075em; }
   .email-link { font-size: clamp(13px,3.55vw,20px); gap: 12px; }
   .footer-line { font-size: 9px; padding-top: 20px; }
@@ -160,7 +176,6 @@ main { overflow: clip; }
   .work-link { gap: 10px; }
   .contact { flex-wrap: wrap; }
   .contact h2 { font-size: 24px; }
-  .practice-list p { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -1,12 +1,15 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ShaderCanvas from "./ShaderCanvas";
 import Portfolio from "./Portfolio";
 
 const references = [
   ["Emissive Ikura", "amagitakayosi", "lflGRS", "氛围与文字色散"],
+  ["iridescent fibers", "evesira / markg85", "tffSDr", "背景光纤与计算优化"],
 ];
 
 export default function App() {
+  const hero = useRef<HTMLDivElement>(null);
+  const [inHero, setInHero] = useState(true);
   const [dark, setDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
   const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -18,6 +21,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setInHero(entry.intersectionRatio > .55), { threshold: [.55] });
+    if (hero.current) observer.observe(hero.current);
     const scheme = window.matchMedia("(prefers-color-scheme: dark)");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const changeScheme = () => setDark(scheme.matches);
@@ -25,6 +30,7 @@ export default function App() {
     scheme.addEventListener("change", changeScheme);
     motion.addEventListener("change", changeMotion);
     return () => {
+      observer.disconnect();
       scheme.removeEventListener("change", changeScheme);
       motion.removeEventListener("change", changeMotion);
     };
@@ -39,13 +45,16 @@ export default function App() {
   const shaderSettings = { dark, paused };
 
   return (
-    <main id="top">
+    <main id="top" data-hero-visible={inHero}>
+      <ShaderCanvas layer="fibers" dark={dark} paused={paused || !inHero} className="fiber-background" />
       <a className="skip-link" href="#work">跳到作品区域</a>
       <header className="site-header page-width">
-        <a className="wordmark" href="#top" aria-label="internalize.cn，回到首页">internalize<span>.cn</span></a>
+        <a className="wordmark" href="#top" aria-label="internalize.cn，回到首页">
+          <img src="./favicon.svg?v=2" alt="" width="34" height="34" />
+          internalize<span>.cn</span>
+        </a>
         <nav aria-label="主导航">
           <a href="#work">作品</a>
-          <a href="#practice">方向</a>
           <a href="#contact">联系</a>
           <a href="https://linksourcegames.com/" target="_blank" rel="noopener noreferrer" className="studio-link" title="LINK SOURCE STUDIO" aria-label="工作室官网 LINK SOURCE STUDIO（在新标签页打开）">工作室 <span aria-hidden="true">↗</span></a>
         </nav>
@@ -62,18 +71,18 @@ export default function App() {
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-art">
+        <div ref={hero} className="hero-art">
           <ShaderCanvas {...shaderSettings} className="hero-shader" fallback={<span className="hero-fallback">INTERNALIZE</span>} />
           <span className="sr-only">INTERNALIZE 字母延展、色散与实心描边切换的动态主视觉</span>
         </div>
         <div className="hero-caption page-width">
           <div className="hero-identity">
             <h1 id="hero-title">吕茂淞</h1>
-            <p lang="en">Character Technical Artist</p>
+            <p lang="en">Full-stack Developer</p>
           </div>
           <div className="hero-focus">
-            <p>角色技术，落到制作。</p>
-            <p>DCC 自动化、实时材质、角色管线。</p>
+            <p>我做游戏，也写工具。</p>
+            <p>手感不对的时候，模型和代码一起改。</p>
           </div>
           <a className="work-link" href="#work"><span>查看作品</span><span aria-hidden="true">↓</span></a>
         </div>
@@ -81,19 +90,9 @@ export default function App() {
 
       <Portfolio />
 
-      <section id="practice" className="practice page-width" aria-labelledby="practice-title">
-        <h2 id="practice-title">实践方向</h2>
-        <div className="practice-list">
-          <div><h3>DCC 自动化</h3><p>Blender / Python</p></div>
-          <div><h3>实时角色材质</h3><p>Unreal Engine / HLSL</p></div>
-          <div><h3>角色制作管线</h3><p>MD / Blender / UE</p></div>
-        </div>
-      </section>
-
       <section id="contact" className="contact page-width" aria-labelledby="contact-title">
         <div className="contact-copy">
-          <p>校招 / 实习</p>
-          <h2 id="contact-title">聊聊角色技术。</h2>
+          <h2 id="contact-title">一起做点什么？</h2>
           <a className="email-link" href="mailto:2630466370@qq.com">2630466370@qq.com <span aria-hidden="true">↗</span></a>
         </div>
         <a className="top-link" href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
@@ -103,7 +102,7 @@ export default function App() {
         <div className="footer-line"><span>吕茂淞</span><span>© 2026 internalize.cn</span></div>
         <details className="credits">
           <summary>视觉参考与致谢</summary>
-          <p>首页文字动效改编自 Emissive Ikura。</p>
+          <p>文字动效改编自 Emissive Ikura，背景光纤改编自 iridescent fibers。</p>
           <ul>{references.map(([title, author, id, use]) => (
             <li key={id}><a href={`https://www.shadertoy.com/view/${id}`} target="_blank" rel="noreferrer">{title}</a><span>{author} / {use}</span></li>
           ))}</ul>
