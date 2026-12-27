@@ -50,7 +50,6 @@ export default function App() {
       <a className="skip-link" href="#work">跳到作品区域</a>
       <header className="site-header page-width">
         <a className="wordmark" href="#top" aria-label="internalize.cn，回到首页">
-          <img src="./favicon.svg?v=2" alt="" width="34" height="34" />
           internalize<span>.cn</span>
         </a>
         <nav aria-label="主导航">
